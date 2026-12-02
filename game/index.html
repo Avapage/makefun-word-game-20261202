@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letter Ladder: Chain Words, Climb Rungs</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f2b705'/%3E%3Ctext x='16' y='24' font-size='20' font-family='Georgia' font-weight='bold' text-anchor='middle' fill='%232b2118'%3EL%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main class="shell">
+
+  <!-- Title screen: the rules, the controls and the twist, all on one screen. -->
+  <section id="screen-title" class="screen title-screen">
+    <p class="eyebrow">A word game with a chain in it</p>
+    <h1>LETTER<br>LADDER</h1>
+    <p class="tagline">Chain words. Climb rungs. Beat the clock.</p>
+
+    <div class="howto">
+      <h2>How to play</h2>
+      <ol>
+        <li><strong>Spell a word</strong> from the 7 letters on your rack. Click tiles or type. 3 letters minimum.</li>
+        <li><strong>The chain rule:</strong> every word after the first must start with the <strong>last letter</strong> of the word before it. TRAIN then NASTIER then RETAINS.</li>
+        <li><strong>Climb:</strong> a word climbs (letters minus 2) rungs. Reach the top, 12 rungs, and the level clears: fresh rack, +25 seconds.</li>
+        <li><strong>Score:</strong> longer words pay more, chains multiply the points, and any word using the <span class="gold-text">golden letter</span> earns +25.</li>
+        <li><strong>Stuck?</strong> Hint (20 pts) reveals a word. Break Chain (40 pts) ends the chain so any letter goes.</li>
+      </ol>
+      <p class="controls">Controls: type letters, Enter to submit, Backspace to undo, Esc to clear. Mouse: click tiles and buttons. 120 seconds on the clock.</p>
+    </div>
+
+    <button id="start-button" class="big-button" type="button">Start climbing</button>
+    <p class="best-line">Best score: <span id="best-score">0</span></p>
+    <p class="fineprint">Letter Ladder is an original game. No network, no account, no downloads: the whole game lives in this page.</p>
+  </section>
+
+  <!-- Play screen: rack, word, ladder, score, clock and found words. -->
+  <section id="screen-play" class="screen play-screen" hidden>
+    <header class="hud">
+      <div class="hud-block score-block">
+        <span class="hud-label">Score</span>
+        <span id="score-value" class="hud-value">0</span>
+      </div>
+      <div class="hud-block">
+        <span class="hud-label">Chain</span>
+        <span id="chain-value" class="hud-value">x0</span>
+      </div>
+      <div class="hud-block time-block">
+        <span class="hud-label">Time <span id="time-value">120s</span></span>
+        <span class="time-track"><span id="time-bar" class="time-bar"></span></span>
+      </div>
+      <div class="hud-block">
+        <span class="hud-label">Level</span>
+        <span id="level-label" class="hud-value small">Level 1 : Forest Trail</span>
+      </div>
+    </header>
+
+    <div class="play-grid">
+      <div class="board">
+        <div class="need-line">Next word must start with <span id="need-letter" class="need-letter any">ANY</span></div>
+        <div id="word-slots" class="word-slots" aria-label="Current word"></div>
+        <p id="current-word" class="current-word" aria-live="polite"></p>
+        <div id="rack" class="rack" aria-label="Letter rack"></div>
+        <p class="golden-line">Golden letter <span id="golden-letter" class="gold-text">R</span>: any word using it earns +25.</p>
+        <p id="message" class="message" data-kind="info" role="status">Spell a word from the rack.</p>
+        <div class="actions">
+          <button id="submit-button" class="action-button primary" type="button">Submit (Enter)</button>
+          <button id="clear-button" class="action-button" type="button">Clear (Esc)</button>
+          <button id="shuffle-button" class="action-button" type="button">Shuffle rack</button>
+          <button id="hint-button" class="action-button" type="button">Hint (<span id="hint-cost">20</span> pts)</button>
+          <button id="break-button" class="action-button" type="button">Break chain (<span id="break-cost">40</span> pts)</button>
+        </div>
+        <div class="utility-row">
+          <button id="rules-button" class="link-button" type="button">How to play</button>
+          <button id="sound-button" class="link-button" type="button">Sound: on</button>
+        </div>
+        <div id="rules-panel" class="rules-panel" hidden>
+          <h3>How to play</h3>
+          <p>Spell words from the rack. After the first word, each word must start with the last letter of the one before it. Longer words climb more rungs: 12 rungs clears the level for +25 seconds and a fresh rack. Chains multiply points; the golden letter pays +25.</p>
+          <button id="rules-close" class="link-button" type="button">Close</button>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="ladder-wrap">
+          <h2>Ladder <span id="ladder-progress" class="ladder-progress">0 / 12 rungs</span></h2>
+          <div id="ladder" class="ladder" aria-label="Ladder progress"></div>
+        </div>
+        <div class="found-wrap">
+          <h2>This chain (<span id="found-count">0</span>)</h2>
+          <ul id="found-list" class="found-list"></ul>
+        </div>
+      </aside>
+    </div>
+
+    <div id="level-banner" class="level-banner" hidden>
+      <h2 id="level-banner-title">Level 2</h2>
+      <p id="level-banner-sub"></p>
+    </div>
+  </section>
+
+  <!-- Game over screen: the final tally and a way back in. -->
+  <section id="screen-over" class="screen over-screen" hidden>
+    <p class="eyebrow">Time is up</p>
+    <h1>GAME OVER</h1>
+    <p id="final-note" class="tagline">Best score so far.</p>
+    <div class="final-grid">
+      <div class="final-stat"><span class="final-label">Score</span><span id="final-score" class="final-value">0</span></div>
+      <div class="final-stat"><span class="final-label">Level reached</span><span id="final-level" class="final-value">1</span></div>
+      <div class="final-stat"><span class="final-label">Words found</span><span id="final-words" class="final-value">0</span></div>
+      <div class="final-stat"><span class="final-label">Longest word</span><span id="final-longest" class="final-value">None yet</span></div>
+      <div class="final-stat"><span class="final-label">Best chain</span><span id="final-chain" class="final-value">x0</span></div>
+      <div class="final-stat"><span class="final-label">Best score</span><span id="final-best" class="final-value">0</span></div>
+    </div>
+    <button id="again-button" class="big-button" type="button">Play again</button>
+    <p class="fineprint">Tip: long words climb fastest, and chains multiply the points. Keep the chain alive.</p>
+  </section>
+
+</main>
+<script type="module" src="./src/game.js"></script>
+</body>
+</html>
